@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Mic, MicOff, Send, Square } from 'lucide-react';
 
 export default function ChatInput({
@@ -9,6 +10,7 @@ export default function ChatInput({
   isListening,
   micSupported,
   onToggleMic,
+  textareaRef,
 }) {
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -23,10 +25,18 @@ export default function ChatInput({
     }
   };
 
+  // Auto-grow textarea smoothly up to 112px
+  useEffect(() => {
+    const el = textareaRef?.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(112, Math.max(40, el.scrollHeight))}px`;
+  }, [value, textareaRef]);
+
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex items-end gap-2 rounded-2xl border border-[#E5E5E0] bg-white p-2 shadow-sm focus-within:border-[#0B0B0B]"
+      className="flex items-end gap-2 rounded-2xl border border-[#E5E5E0] bg-white p-2 shadow-sm transition-colors focus-within:border-[#0B0B0B]"
     >
       <button
         type="button"
@@ -52,6 +62,7 @@ export default function ChatInput({
       </button>
 
       <textarea
+        ref={textareaRef}
         rows={1}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -64,6 +75,12 @@ export default function ChatInput({
         }
         className="max-h-28 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-sm text-[#0B0B0B] placeholder:text-brand-muted focus:outline-none"
       />
+
+      {value.length >= 350 && (
+        <span className="hidden self-center px-1 font-mono text-[10px] text-brand-muted sm:inline">
+          {value.length}/500
+        </span>
+      )}
 
       {isStreaming ? (
         <button
