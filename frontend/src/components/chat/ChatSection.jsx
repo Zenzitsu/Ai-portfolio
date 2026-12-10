@@ -294,11 +294,11 @@ export default function ChatSection() {
             prefersReducedMotion
               ? undefined
               : {
-                  scale: isFocused ? 0.975 : 1,
-                  opacity: isFocused ? 0.25 : 1,
+                  scale: isFocused ? 0.965 : 1,
+                  opacity: isFocused ? 0.2 : 1,
                 }
           }
-          transition={{ type: 'spring', stiffness: 300, damping: 28 }}
+          transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
           onClick={handleInlineInteraction}
           className="mt-10 cursor-pointer overflow-hidden rounded-[22px] border border-[#E5E5E0] bg-white shadow-card transition-shadow duration-300 hover:shadow-[0_24px_60px_-12px_rgba(11,11,11,0.18)]"
         >
@@ -314,7 +314,7 @@ export default function ChatSection() {
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
+            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
             onClick={exitFocusMode}
             data-lenis-prevent
             role="dialog"
@@ -323,10 +323,10 @@ export default function ChatSection() {
             className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0B0B0B]/60 p-3 backdrop-blur-xl sm:p-6"
           >
             <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94, y: 26 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9, y: 42 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.96, y: 18 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 30, mass: 0.85 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.92, y: 28 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
               data-lenis-prevent
               className="flex h-[min(86vh,740px)] w-full max-w-4xl flex-col overflow-hidden rounded-[26px] border border-white/20 bg-white shadow-[0_32px_100px_-12px_rgba(0,0,0,0.68)] ring-1 ring-black/10"

@@ -45,9 +45,11 @@ export default function ChatWindow({
     <div
       ref={scrollRef}
       onScroll={handleScroll}
-      data-lenis-prevent
-      className={`chat-scroll flex flex-col gap-4 overflow-y-auto overscroll-y-contain bg-[#F5F5F3]/75 p-4 sm:p-6 ${
-        expanded ? 'min-h-[320px] flex-1' : 'h-[380px] sm:h-[430px]'
+      data-lenis-prevent={expanded ? true : undefined}
+      className={`chat-scroll flex flex-col gap-4 bg-[#F5F5F3]/75 p-4 sm:p-6 ${
+        expanded
+          ? 'min-h-[320px] flex-1 overflow-y-auto overscroll-y-contain'
+          : 'h-[380px] overflow-y-auto sm:h-[430px]'
       }`}
     >
       {messages.length === 0 ? (
