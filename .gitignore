@@ -16,6 +16,7 @@ frontend/.env
 backend/.env
 !.env.example
 !frontend/.env.example
+!backend/.env.example
 
 # Editor & OS
 .DS_Store
