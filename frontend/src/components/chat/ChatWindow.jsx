@@ -19,6 +19,20 @@ export default function ChatWindow({
     el.scrollTop = el.scrollHeight;
   }, [messages, isStreaming, error]);
 
+  // Keep scrolled smoothly to bottom while the typewriter animation advances
+  useEffect(() => {
+    if (!isStreaming) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    const id = setInterval(() => {
+      const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+      if (distanceFromBottom < 140) {
+        el.scrollTop = el.scrollHeight;
+      }
+    }, 60);
+    return () => clearInterval(id);
+  }, [isStreaming]);
+
   return (
     <div
       ref={scrollRef}
