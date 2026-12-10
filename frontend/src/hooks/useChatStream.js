@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getChatEndpoint } from '../services/api';
+import { API_URL, getChatEndpoint } from '../services/api';
 
 const STORAGE_KEY = 'ask_my_ai_history_v1';
 
@@ -138,9 +138,12 @@ export function useChatStream({ onComplete } = {}) {
         if (err.name === 'AbortError') {
           return;
         }
+        const isLocalBackend = API_URL.includes('localhost') || API_URL.includes('127.0.0.1');
         const friendly =
           err.message === 'Failed to fetch'
-            ? 'Cannot reach the AI server right now. Start the FastAPI backend on port 8000 or try again.'
+            ? isLocalBackend
+              ? `Cannot reach the AI server at ${API_URL}. Start the FastAPI backend locally or configure VITE_API_URL.`
+              : `Cannot reach the AI server (${API_URL}). It may still be waking up on Render or blocking CORS—please wait a few seconds and retry.`
             : err.message || 'Something went wrong. Please try again.';
         setError(friendly);
         // Remove empty assistant placeholder if nothing streamed yet
