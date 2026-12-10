@@ -10,6 +10,7 @@ export default function ChatWindow({
   error,
   onRetry,
   onSelectSuggestion,
+  expanded = false,
 }) {
   const scrollRef = useRef(null);
   const autoScrollRef = useRef(true);
@@ -44,7 +45,10 @@ export default function ChatWindow({
     <div
       ref={scrollRef}
       onScroll={handleScroll}
-      className="chat-scroll flex h-[380px] flex-col gap-4 overflow-y-auto bg-[#F5F5F3]/75 p-4 sm:h-[430px] sm:p-6"
+      data-lenis-prevent
+      className={`chat-scroll flex flex-col gap-4 overflow-y-auto overscroll-y-contain bg-[#F5F5F3]/75 p-4 sm:p-6 ${
+        expanded ? 'min-h-[320px] flex-1' : 'h-[380px] sm:h-[430px]'
+      }`}
     >
       {messages.length === 0 ? (
         <div className="my-auto flex flex-col items-center justify-center py-6 text-center">
