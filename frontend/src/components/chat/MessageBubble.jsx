@@ -3,10 +3,12 @@ import { motion, useReducedMotion } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import { Bot, User } from 'lucide-react';
 
-function useSmoothStreamText(targetText, isStreaming, disabled) {
+function useSmoothStreamText(targetText, isStreaming, disabled, onTick) {
   const [displayed, setDisplayed] = useState(() => (isStreaming ? '' : targetText));
   const displayedLenRef = useRef(isStreaming ? 0 : targetText.length);
   const wasStreamingRef = useRef(isStreaming);
+  const onTickRef = useRef(onTick);
+  onTickRef.current = onTick;
 
   useEffect(() => {
     if (disabled) {
@@ -41,7 +43,13 @@ function useSmoothStreamText(targetText, isStreaming, disabled) {
     }
 
     let rafId;
-    const step = () => {
+    let lastTime = performance.now();
+    let carry = 0;
+
+    const step = (now) => {
+      const dt = Math.min(50, now - lastTime);
+      lastTime = now;
+
       const remaining = targetText.length - displayedLenRef.current;
       if (remaining <= 0) {
         if (!isStreaming) {
@@ -50,16 +58,19 @@ function useSmoothStreamText(targetText, isStreaming, disabled) {
         return;
       }
 
-      // Adaptive pacing: glide smoothly on small chunks, catch up cleanly on large bursts
-      const charsPerFrame = isStreaming
-        ? Math.max(1, Math.min(8, Math.ceil(remaining / 10)))
-        : Math.max(3, Math.ceil(remaining / 5));
+      // Calm Gemini-like reading pace (~50 chars/sec), gently faster only for long backlogs
+      const charsPerSecond = remaining > 350 ? 95 : remaining > 180 ? 70 : 48;
+      carry += (dt / 1000) * charsPerSecond;
 
-      const nextLen = Math.min(targetText.length, displayedLenRef.current + charsPerFrame);
-      displayedLenRef.current = nextLen;
-      setDisplayed(targetText.slice(0, nextLen));
+      if (carry >= 1) {
+        const advance = Math.min(remaining, Math.floor(carry));
+        carry -= advance;
+        const nextLen = displayedLenRef.current + advance;
+        displayedLenRef.current = nextLen;
+        setDisplayed(targetText.slice(0, nextLen));
+      }
 
-      if (nextLen < targetText.length) {
+      if (displayedLenRef.current < targetText.length) {
         rafId = requestAnimationFrame(step);
       } else if (!isStreaming) {
         wasStreamingRef.current = false;
@@ -74,7 +85,7 @@ function useSmoothStreamText(targetText, isStreaming, disabled) {
   return { displayed, isTyping };
 }
 
-export default function MessageBubble({ message, isStreaming }) {
+export default function MessageBubble({ message, isStreaming, onTextTick }) {
   const prefersReducedMotion = useReducedMotion();
   const isUser = message.role === 'user';
   const rawContent = message.content || '';
@@ -84,6 +95,12 @@ export default function MessageBubble({ message, isStreaming }) {
     isStreaming,
     isUser || Boolean(prefersReducedMotion)
   );
+
+  useEffect(() => {
+    if (onTextTick && (isTyping || displayed)) {
+      onTextTick();
+    }
+  }, [displayed, isTyping, onTextTick]);
 
   return (
     <motion.div

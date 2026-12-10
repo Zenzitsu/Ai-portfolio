@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { AlertCircle, Bot, RotateCcw } from 'lucide-react';
 import { profile } from '../../data/portfolio';
 import MessageBubble from './MessageBubble';
@@ -12,30 +12,38 @@ export default function ChatWindow({
   onSelectSuggestion,
 }) {
   const scrollRef = useRef(null);
+  const autoScrollRef = useRef(true);
+  const prevCountRef = useRef(messages.length);
 
-  useEffect(() => {
+  const scrollToBottom = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el || !autoScrollRef.current) return;
+    // Only scroll when content exceeds the visible box (no space below)
+    if (el.scrollHeight > el.clientHeight) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, []);
+
+  const handleScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
-    el.scrollTop = el.scrollHeight;
-  }, [messages, isStreaming, error]);
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    autoScrollRef.current = distanceFromBottom <= 40;
+  };
 
-  // Keep scrolled smoothly to bottom while the typewriter animation advances
   useEffect(() => {
-    if (!isStreaming) return;
-    const el = scrollRef.current;
-    if (!el) return;
-    const id = setInterval(() => {
-      const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-      if (distanceFromBottom < 140) {
-        el.scrollTop = el.scrollHeight;
-      }
-    }, 60);
-    return () => clearInterval(id);
-  }, [isStreaming]);
+    // Re-enable auto-scroll whenever a new message is added
+    if (messages.length > prevCountRef.current) {
+      autoScrollRef.current = true;
+    }
+    prevCountRef.current = messages.length;
+    scrollToBottom();
+  }, [messages.length, isStreaming, error, scrollToBottom]);
 
   return (
     <div
       ref={scrollRef}
+      onScroll={handleScroll}
       className="chat-scroll flex h-[380px] flex-col gap-4 overflow-y-auto bg-[#F5F5F3]/75 p-4 sm:h-[430px] sm:p-6"
     >
       {messages.length === 0 ? (
@@ -59,8 +67,14 @@ export default function ChatWindow({
         messages.map((msg, idx) => {
           const isLastAssistant =
             isStreaming && idx === messages.length - 1 && msg.role === 'assistant';
+          const isLatestMessage = idx === messages.length - 1;
           return (
-            <MessageBubble key={idx} message={msg} isStreaming={isLastAssistant} />
+            <MessageBubble
+              key={idx}
+              message={msg}
+              isStreaming={isLastAssistant}
+              onTextTick={isLatestMessage ? scrollToBottom : undefined}
+            />
           );
         })
       )}
